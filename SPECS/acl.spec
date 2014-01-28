@@ -1,7 +1,7 @@
 Summary: Access control list utilities
 Name: acl
 Version: 2.2.51
-Release: 9%{?dist}
+Release: 12%{?dist}
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires: gawk
 BuildRequires: gettext
@@ -16,6 +16,9 @@ Patch4: acl-2.2.49-tests.patch
 
 # fix typos in setfacl(1) man page (#675451)
 Patch6: acl-2.2.49-bz675451.patch
+
+# fix SIGSEGV of getfacl -e on overly long group name
+Patch7: acl-2.2.51-getfacl-segv.patch
 
 License: GPLv2+
 Group: System Environment/Base
@@ -54,6 +57,7 @@ defined in POSIX 1003.1e draft standard 17.
 %patch1 -p1
 %patch4 -p1
 %patch6 -p1
+%patch7 -p1
 
 %build
 touch .census
@@ -116,6 +120,15 @@ chmod 0755 $RPM_BUILD_ROOT/%{_libdir}/libacl.so.*.*.*
 %{_libdir}/libacl.so.*
 
 %changelog
+* Tue Jan 28 2014 Daniel Mach <dmach@redhat.com> - 2.2.51-12
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 2.2.51-11
+- Mass rebuild 2013-12-27
+
+* Fri Nov 01 2013 Kamil Dudka <kdudka@redhat.com> 2.2.51-10
+- fix SIGSEGV of getfacl -e on overly long group name (#1025737)
+
 * Wed Feb 13 2013 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 2.2.51-9
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_19_Mass_Rebuild
 
