@@ -1,7 +1,7 @@
 Summary: Access control list utilities
 Name: acl
 Version: 2.2.51
-Release: 12%{?dist}
+Release: 14%{?dist}
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires: gawk
 BuildRequires: gettext
@@ -19,6 +19,12 @@ Patch6: acl-2.2.49-bz675451.patch
 
 # fix SIGSEGV of getfacl -e on overly long group name
 Patch7: acl-2.2.51-getfacl-segv.patch
+
+# setfacl.1: document the meaning of '-' in perms (#1337039)
+Patch8: acl-2.2.52-setfacl-man-page.patch
+
+# fix spurious acl_check() failure on setfacl --restore (#1451820)
+Patch9: acl-2.2.52-setfacl-restore-initialize.patch
 
 License: GPLv2+
 Group: System Environment/Base
@@ -58,6 +64,8 @@ defined in POSIX 1003.1e draft standard 17.
 %patch4 -p1
 %patch6 -p1
 %patch7 -p1
+%patch8 -p1
+%patch9 -p1
 
 %build
 touch .census
@@ -74,6 +82,11 @@ make %{?_smp_mflags} LIBTOOL="libtool --tag=CC"
 if ./setfacl/setfacl -m u:`id -u`:rwx .; then
     make tests || exit $?
     if test 0 = `id -u`; then
+        # test/root/permissions.test requires the 'daemon' user to be a member
+        # of the 'bin' group in order not to fail.  Prevent the test from
+        # running if we detect that its requirements are not met (#1085389).
+        id -nG daemon | grep bin >/dev/null || rm -f test/root/permissions.test
+
         make root-tests || exit $?
     fi
 else
@@ -120,6 +133,13 @@ chmod 0755 $RPM_BUILD_ROOT/%{_libdir}/libacl.so.*.*.*
 %{_libdir}/libacl.so.*
 
 %changelog
+* Thu May 18 2017 Kamil Dudka <dkdudka@redhat.com> - 2.2.51-14
+- fix spurious acl_check() failure on setfacl --restore (#1451820)
+
+* Thu May 19 2016 Kamil Dudka <dkdudka@redhat.com> - 2.2.51-13
+- avoid failure of %%check when building as root (#1085389)
+- setfacl.1: document the meaning of '-' in perms (#1337039)
+
 * Tue Jan 28 2014 Daniel Mach <dmach@redhat.com> - 2.2.51-12
 - Mass rebuild 2014-01-24
 
