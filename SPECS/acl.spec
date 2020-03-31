@@ -1,7 +1,7 @@
 Summary: Access control list utilities
 Name: acl
 Version: 2.2.51
-Release: 14%{?dist}
+Release: 15%{?dist}
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires: gawk
 BuildRequires: gettext
@@ -26,9 +26,12 @@ Patch8: acl-2.2.52-setfacl-man-page.patch
 # fix spurious acl_check() failure on setfacl --restore (#1451820)
 Patch9: acl-2.2.52-setfacl-restore-initialize.patch
 
+# do not follow symlinks without -L (#1714077)
+Patch10: acl-2.2.51-getfacl-symlink-to-dir.patch
+
 License: GPLv2+
 Group: System Environment/Base
-URL: http://acl.bestbits.at/
+URL: https://savannah.nongnu.org/projects/acl
 
 %description
 This package contains the getfacl and setfacl utilities needed for
@@ -66,6 +69,7 @@ defined in POSIX 1003.1e draft standard 17.
 %patch7 -p1
 %patch8 -p1
 %patch9 -p1
+%patch10 -p1
 
 %build
 touch .census
@@ -133,6 +137,10 @@ chmod 0755 $RPM_BUILD_ROOT/%{_libdir}/libacl.so.*.*.*
 %{_libdir}/libacl.so.*
 
 %changelog
+* Tue Aug 06 2019 Kamil Dudka <kdudka@redhat.com> 2.2.51-15
+- do not follow symlinks without -L (#1714077)
+- update project URL (#1579173)
+
 * Thu May 18 2017 Kamil Dudka <dkdudka@redhat.com> - 2.2.51-14
 - fix spurious acl_check() failure on setfacl --restore (#1451820)
 
